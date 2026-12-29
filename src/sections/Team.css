@@ -1,0 +1,15 @@
+.team { padding-bottom: var(--section); }
+.team-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 2rem; margin-bottom: clamp(3rem, 6vw, 5rem); }
+.team-head h2 { max-width: 12ch; }
+/* Three different heights, like portraits hung by hand. */
+.team-list { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: end; }
+.team-list .frame { aspect-ratio: 4 / 5; }
+.team-list h3 { margin-top: 1.5rem; }
+.team-role { font-weight: 500; color: var(--color-forest); margin: 0.25rem 0 0.75rem; }
+.team-list .soft { max-width: 24rem; font-size: 1rem; }
+@media (min-width: 60.01rem) { .team-list { align-items: start; } .team-list li:nth-child(2) { margin-top: 7rem; } .team-list li:nth-child(3) { margin-top: 14rem; } }
+@media (max-width: 60rem) {
+  .team-list { grid-template-columns: minmax(0, 1fr); gap: 3.5rem; }
+  .team-list li { width: 78%; } .team-list li:nth-child(2) { margin-left: auto; }
+}
+@media (min-width: 40rem) and (max-width: 60rem) { .team-list li { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 2rem; width: 100%; align-content: end; } .team-list .frame { grid-row: 1 / 5; } .team-list h3 { align-self: end; } }

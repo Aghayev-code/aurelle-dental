@@ -1,0 +1,8 @@
+.words { padding-block: var(--section); background: var(--color-forest-deep); }
+.words-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(3rem, 8vw, 9rem); align-items: end; }
+.words h2 { font-size: clamp(2.625rem, 1.4rem + 5vw, 5.75rem); line-height: 1; }
+.words-side { display: grid; gap: 2rem; }
+.words dl > div { padding: 1rem 0; border-top: 1px solid color-mix(in srgb, var(--color-ivory) 22%, transparent); }
+.words dt { font: 400 1.375rem/1.2 var(--font-display); }
+.words dd { color: var(--color-text-soft-dark); }
+@media (max-width: 60rem) { .words-grid { grid-template-columns: minmax(0, 1fr); } }

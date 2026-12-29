@@ -1,0 +1,13 @@
+.sheet { margin: 0 0 0 auto; padding: 0; width: min(38rem, 100%); max-width: none; height: 100dvh; max-height: none; border: 0; background: var(--color-ivory); color: var(--color-graphite); overflow-y: auto; overscroll-behavior: contain; }
+.sheet::backdrop { background: var(--color-scrim); animation: sheet-in 0.4s ease-out; }
+@keyframes sheet-in { from { opacity: 0; } }
+.sheet-body { display: grid; justify-items: start; gap: 1.25rem; min-height: 100%; align-content: start; padding: 1.25rem clamp(1.5rem, 5vw, 3.5rem) max(2.5rem, env(safe-area-inset-bottom)); }
+.sheet-close { justify-self: end; }
+.sheet h2 { font-size: clamp(2.25rem, 1.7rem + 2vw, 3.25rem); }
+.sheet h3 { color: var(--color-forest); font: 600 1rem/1.4 var(--font-body); letter-spacing: 0; margin-top: 1.25rem; }
+.sheet ol { width: 100%; }
+.sheet li { padding: 0.9rem 0; border-top: 1px solid var(--color-line); }
+.sheet li:last-child { border-bottom: 1px solid var(--color-line); }
+.sheet-ask { font: 400 1.625rem/1.25 var(--font-display); }
+.sheet .button { margin-top: 1rem; }
+@media (max-width: 30rem) { .sheet .button { width: 100%; } }

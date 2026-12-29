@@ -1,0 +1,2 @@
+.arch-stage { --hl-plate: var(--color-sage); --hl-mid: #6f7d73; --hl-edge: #4a5b52; --hl-lo: #9dab9f; --hl-hi: var(--color-forest); --hairline-stroke: 1.1; aspect-ratio: 352 / 268; cursor: crosshair; }
+.arch figcaption { text-align: center; min-height: 1.5em; margin-top: 0.5rem; }

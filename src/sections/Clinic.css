@@ -1,0 +1,22 @@
+.clinic { padding-block: var(--section) 0; }
+.clinic h2 { max-width: 12ch; }
+.clinic-wide { margin-top: clamp(3rem, 6vw, 6rem); }
+.clinic-wide .frame { height: min(94svh, 56vw); background: none; }
+.clinic-rooms { padding-top: clamp(4rem, 8vw, 8rem); row-gap: clamp(4rem, 8vw, 8rem); align-items: start; }
+.clinic figcaption { margin-top: 1rem; font-size: 0.9375rem; color: var(--color-text-soft); }
+.clinic-text { grid-column: 1 / 6; display: grid; gap: 2rem; }
+.clinic-consult { grid-column: 8 / 13; }
+.clinic-consult .frame { aspect-ratio: 4 / 5; }
+.clinic-room { grid-column: 1 / 8; margin-left: calc(-1 * var(--gutter)); margin-top: -14vw; }
+.clinic-room .frame { aspect-ratio: 3 / 2; }
+.clinic-room figcaption { padding-left: var(--gutter); }
+.clinic-lamp { grid-column: 9 / 12; align-self: end; }
+.clinic-lamp .frame { aspect-ratio: 4 / 3; }
+@media (max-width: 60rem) {
+  .clinic-wide .frame { height: auto; aspect-ratio: 4 / 5; }
+  .clinic-wide img { object-position: 36% 50%; }
+  .clinic-text { grid-column: 1 / -1; }
+  .clinic-consult { grid-column: 3 / 13; margin-right: calc(-1 * var(--gutter)); }
+  .clinic-room { grid-column: 1 / -1; margin-top: 0; margin-right: calc(-1 * var(--gutter)); }
+  .clinic-lamp { grid-column: 1 / 9; }
+}

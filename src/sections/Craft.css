@@ -1,0 +1,35 @@
+.craft { position: relative; height: 420vh; background: var(--color-dark); }
+.craft-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--color-dark); }
+.craft-stage, .craft-labels { position: absolute; inset: 0; pointer-events: none; }
+.craft-still { position: absolute; right: 0; top: 0; width: 55%; height: 100%; object-fit: cover; }
+.craft-labels span { position: absolute; left: 0; top: 0; opacity: 0; font-size: var(--text-small); white-space: nowrap; color: var(--color-ivory); padding-left: 3.5rem; margin-top: -0.65rem; }
+.craft-labels span::before { content: ''; position: absolute; left: 0; top: 50%; width: 2.75rem; height: 1px; background: var(--color-champagne); }
+.craft-stage[data-webgl='off'] + .craft-labels { display: none; }
+.craft-handle { position: absolute; inset: 0 0 0 40%; cursor: grab; touch-action: pan-y; }
+.craft-handle[data-held] { cursor: grabbing; }
+.craft-copy { position: relative; height: 100%; pointer-events: none; }
+.craft-beat { position: absolute; left: var(--gutter); top: 50%; width: min(27rem, 38vw); translate: 0 -50%; display: grid; gap: 1.5rem; }
+.craft-beat h3 { font-size: var(--text-section); line-height: 1.03; }
+@media (max-width: 60rem) {
+  .craft { height: 380vh; }
+  .craft-beat { top: auto; bottom: max(2.5rem, env(safe-area-inset-bottom)); left: var(--gutter); right: var(--gutter); width: auto; max-width: 32rem; translate: none; gap: 0.75rem; min-height: 11.5rem; align-content: start; }
+  /* The words always win over the metal behind them. */
+  .craft-copy::before { content: ''; position: absolute; inset: auto 0 0; height: 24rem; background: linear-gradient(transparent, var(--color-dark) 45%); }
+  .craft-copy { position: absolute; inset: 0; }
+  .craft-beat h3 { font-size: clamp(2.125rem, 9.4vw, 3.5rem); }
+  .craft-handle { inset: 4.25rem 0 14rem; }
+  .craft-labels span { padding-left: 2rem; } .craft-labels span::before { width: 1.5rem; }
+  .craft-still { width: 100%; height: 70%; }
+}
+/* Without motion the chapter is simply read, one step after another, beside a still scene. */
+@media (prefers-reduced-motion: reduce) {
+  .craft, .craft-sticky { height: auto; } .craft-sticky { position: relative; }
+  .craft-stage, .craft-handle, .craft-labels { height: 100svh; bottom: auto; }
+  .craft-copy { display: grid; gap: 3rem; padding-block: 7rem; min-height: 100svh; align-content: center; height: auto; }
+  .craft-beat { position: static; translate: none; min-height: 0; }
+  .craft-beat h3 { font-size: var(--text-title); }
+}
+@media (prefers-reduced-motion: reduce) and (max-width: 60rem) {
+  .craft-stage, .craft-handle, .craft-labels { height: 60svh; }
+  .craft-copy { position: relative; padding-top: 62svh; } .craft-copy::before { display: none; }
+}

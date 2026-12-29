@@ -1,0 +1,29 @@
+.appointment { padding-block: var(--section); background: var(--color-pearl); }
+.appointment-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(3rem, 8vw, 9rem); align-items: start; }
+.appointment-side { display: grid; gap: 1.75rem; }
+.form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem var(--gap); }
+.field { display: grid; gap: 0.5rem; align-content: start; }
+.field-name, .field-message, .form-end, .form-status { grid-column: 1 / -1; }
+.field label { font-weight: 500; font-size: 0.9375rem; }
+.field input, .field select, .field textarea {
+  width: 100%; min-width: 0; min-height: 3.5rem; padding: 0.75rem 1rem; border: 1px solid var(--color-line-strong); border-radius: var(--radius); background: var(--color-white); font-size: 1.0625rem; line-height: 1.4;
+  caret-color: var(--color-champagne-deep); transition: border-color var(--fast), box-shadow var(--fast); appearance: none; -webkit-appearance: none;
+}
+.field input[type='date'] { text-align: left; } .field input::-webkit-date-and-time-value { text-align: left; }
+.field select { padding-right: 2.75rem; background: var(--color-white) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23242421' stroke-width='1.5'%3E%3Cpath d='m1 1 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 1.1rem center; }
+.field textarea { resize: vertical; min-height: 7.5rem; }
+.field :is(input, select, textarea):focus { outline: none; border-color: var(--color-graphite); box-shadow: 0 0 0 2px var(--color-champagne); }
+.field [aria-invalid] { border-color: var(--color-error); }
+.field-error { font-size: var(--text-small); color: var(--color-error); }
+.form-end { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; }
+.form-status { color: var(--color-error); } .form-status:empty { display: none; }
+.receipt { background: var(--color-white); padding: clamp(1.5rem, 4vw, 3.5rem); display: grid; gap: 1.25rem; justify-items: start; }
+.receipt h3:focus { outline: none; }
+.receipt dl { width: 100%; margin-block: 0.5rem 1rem; }
+.receipt dl > div { display: grid; grid-template-columns: 9rem minmax(0, 1fr); gap: 1rem; padding: 0.8rem 0; border-top: 1px solid var(--color-line); }
+.receipt dt { color: var(--color-text-soft); } .receipt dd { overflow-wrap: anywhere; }
+@media (max-width: 60rem) { .appointment-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 36rem) {
+  .form { grid-template-columns: minmax(0, 1fr); gap: 1.25rem; } .form-end .button { width: 100%; }
+  .receipt { margin-inline: calc(-0.5 * var(--gutter)); } .receipt dl > div { grid-template-columns: minmax(0, 1fr); gap: 0; } .receipt .button { width: 100%; }
+}

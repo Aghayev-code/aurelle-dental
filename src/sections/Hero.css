@@ -1,0 +1,52 @@
+.hero { position: relative; isolation: isolate; overflow: clip; min-height: max(100svh, 42rem); }
+/* The stage is taller than the first screen so the sculpture can travel towards the next section. */
+.hero-stage { position: absolute; inset: 0; pointer-events: none; }
+.hero-still { position: absolute; right: 2%; top: 50%; width: min(52vw, 94vh); height: auto; transform: translateY(-50%); }
+.hero-inner { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); min-height: inherit; align-items: center; }
+.hero-copy { grid-column: 1 / 8; grid-row: 1; padding-block: 6.5rem 3rem; position: relative; z-index: 1; pointer-events: none; }
+.hero-copy a { pointer-events: auto; }
+.hero-brand { color: var(--color-text-soft); margin-bottom: 1.5rem; }
+.hero h1 { max-width: 9.6ch; text-wrap: wrap; }
+.hero-lead { max-width: 27rem; margin-top: 2rem; color: var(--color-text-soft); }
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 2rem; margin-top: 2.5rem; }
+.hero-handle { grid-column: 7 / 13; grid-row: 1; align-self: stretch; cursor: grab; touch-action: pan-y; }
+/* A flat field of deep green behind the sculpture: white porcelain needs a dark ground to be read. */
+.hero-handle { position: relative; }
+.hero-handle::before { content: ''; position: absolute; z-index: -1; inset: 0 auto 0 0; width: 100vw; background: var(--color-forest); }
+.hero-handle[data-held] { cursor: grabbing; }
+.hero-stage[data-webgl='off'] + .hero-inner .hero-handle { pointer-events: none; }
+
+@media (min-width: 60.01rem) and (max-width: 82rem) {
+  .hero-handle { grid-column: 6 / 13; }
+  .hero-copy { grid-column: 1 / 6; }
+  .hero-lead { max-width: 21rem; }
+}
+
+@media (max-width: 60rem) {
+  /* Mobile is its own composition: the porcelain stands between the headline and the reading text. */
+  .hero { min-height: max(100svh, 41rem); }
+  .hero-inner { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; align-items: stretch; }
+  .hero-copy { display: contents; }
+  .hero-copy > * { position: relative; z-index: 1; }
+  .hero h1 { grid-row: 1; padding-top: 5.5rem; max-width: none; font-size: clamp(2.75rem, 12.6vw, 5.5rem); }
+  .hero-brand { display: none; }
+  .hero-handle { grid-column: 1; grid-row: 2; margin: 1.25rem calc(-1 * var(--gutter)) 0; min-height: 14rem; }
+  .hero-lead { grid-row: 3; margin: 1.5rem 0 0; max-width: 34rem; }
+  .hero-actions { grid-row: 4; margin: 1.25rem 0 max(1.5rem, env(safe-area-inset-bottom)); gap: 0.5rem 1.75rem; }
+  .hero-still { left: 50%; right: auto; top: 47%; width: min(88vw, 44vh); transform: translate(-50%, -50%); }
+}
+@media (max-width: 30rem) {
+  .hero-actions .button { flex: 1 1 100%; }
+  .hero-actions .link { margin-inline: auto; }
+  .hero-lead { font-size: 1.0625rem; }
+}
+/* Short, wide screens such as a phone on its side. */
+@media (max-width: 60rem) and (max-height: 34rem) and (orientation: landscape) {
+  .hero { min-height: max(100svh, 23rem); }
+  .hero-inner { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto auto minmax(0, 1fr); }
+  .hero h1 { font-size: clamp(2.25rem, 5.6vw, 3rem); padding-top: 5rem; }
+  .hero-lead { grid-row: 2; margin-top: 1rem; font-size: 1rem; }
+  .hero-actions { grid-row: 3; align-content: end; }
+  .hero-handle { grid-column: 2; grid-row: 1 / 4; margin: 3.5rem 0 0; min-height: 0; }
+  .hero-still { left: auto; right: 8%; top: 56%; width: 78vh; transform: translateY(-50%); }
+}

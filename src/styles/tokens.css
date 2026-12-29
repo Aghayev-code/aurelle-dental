@@ -1,0 +1,45 @@
+:root {
+  --color-ivory: #f7f5f0;
+  --color-pearl: #e9ece6;
+  --color-white: #ffffff;
+  --color-champagne: #c5a77b;
+  --color-graphite: #242421;
+  --color-muted: #858078;
+  --color-dark: #171816;
+
+  /* Derived for contrast: the brand muted reaches 3.5:1 on ivory, body text needs 4.5:1. */
+  --color-text-soft: #4f534c;
+  --color-text-soft-dark: #b3ada2;
+  --color-champagne-deep: #7d6340;
+  /* Small, dark signals: numbers, links, the active state, the main action. */
+  --color-forest: #1e3a32;
+  /* A tinted ground that separates one section from the next. */
+  --color-sage: #dbe3d9;
+  --color-line: #c5cbc0;
+  --color-line-dark: #3a3934;
+  --color-line-strong: #7f877c;
+  --color-forest-deep: #162c26;
+  --color-scrim: rgb(23 24 22 / 0.55);
+  --color-error: #97331f;
+  --mask: #000;
+
+  --font-display: 'Libre Caslon Display', 'Times New Roman', serif;
+  --font-body: 'Hanken Grotesk Variable', 'Helvetica Neue', sans-serif;
+
+  --text-display: clamp(2.875rem, 1.2rem + 5.7vw, 7.25rem);
+  --text-section: clamp(2.375rem, 1.5rem + 3.1vw, 4.5rem);
+  --text-title: clamp(1.75rem, 1.4rem + 1.2vw, 2.5rem);
+  --text-lead: clamp(1.125rem, 1.05rem + 0.35vw, 1.375rem);
+  --text-body: 1.0625rem;
+  --text-small: 0.875rem;
+
+  --gutter: clamp(1.25rem, 4.6vw, 5rem);
+  --container: 90rem;
+  --gap: clamp(1rem, 2.2vw, 2rem);
+  --section: clamp(6rem, 12vw, 11rem);
+
+  --ease: cubic-bezier(0.22, 0.8, 0.2, 1);
+  --fast: 0.24s;
+  --slow: 0.7s;
+  --radius: 3px;
+}
