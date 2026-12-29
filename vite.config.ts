@@ -12,10 +12,16 @@ const base64Models = (): Plugin => ({
   },
 });
 
+/** Drops the redirect that only the unbuilt index.html needs. */
+const stripSourceOnly = (): Plugin => ({
+  name: 'strip-source-only', apply: 'build',
+  transformIndexHtml: { order: 'pre', handler: (html) => html.replace(/\s*<!-- source-only[\s\S]*?<!-- \/source-only -->/, '') },
+});
+
 // Relative base: the build runs from any folder or subpath.
 export default defineConfig({
   base: './',
-  plugins: [base64Models(), react()],
+  plugins: [stripSourceOnly(), base64Models(), react()],
   build: {
     target: 'es2022',
     chunkSizeWarningLimit: 1100,
