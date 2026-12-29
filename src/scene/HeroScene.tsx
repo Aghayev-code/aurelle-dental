@@ -50,12 +50,12 @@ function Tooth({ progress, handle, onReady }: Omit<Props, 'visible'>) {
     return () => removeEventListener('pointermove', move);
   }, [still]);
 
-  useFrame(({ clock, camera, viewport, size: screen }, delta) => {
+  useFrame(({ clock, camera, viewport }, delta) => {
     if (!rig.current || !spin.current || !shadow.current) return;
     const dt = Math.min(delta, 0.05), now = clock.elapsedTime;
     if (born.current < 0) born.current = now;
-    const enter = still ? 1 : ease((now - born.current) / 2.6);
-    p.current = still ? 0 : damp(p.current, progress.current, 6, dt);
+    const enter = still ? 1 : ease((now - born.current) / 1.5);
+    p.current = still ? 0 : damp(p.current, progress.current, 11, dt);
     const t = p.current, turn = THREE.MathUtils.smootherstep(t, 0, 1);
 
     const d = drag.current;
@@ -63,31 +63,26 @@ function Tooth({ progress, handle, onReady }: Omit<Props, 'visible'>) {
     if (Math.abs(d.velocity) > 0.01) invalidate();
 
     const { width: w, height: h } = viewport;
-    // The layout decides where the sculpture stands: it fills the free cell of the hero grid.
-    const cell = handle.current, unit = h / screen.height;
-    const cw = (cell?.offsetWidth ?? screen.width) * unit, ch = (cell?.offsetHeight ?? screen.height) * unit;
-    const inner = cell?.offsetParent as HTMLElement | null;
-    const cx = ((inner?.offsetLeft ?? 0) + (cell?.offsetLeft ?? 0) + (cell?.offsetWidth ?? 0) / 2 - screen.width / 2) * unit;
-    const cy = -((cell?.offsetTop ?? 0) + (cell?.offsetHeight ?? 0) / 2 - screen.height / 2) * unit;
-    const size = compact ? Math.min(ch * 0.042, cw * 0.052) : Math.min(ch * 0.0355, cw * 0.042);
-    const x = cx, y = cy + ch * (compact ? 0.06 : 0.04);
+    // The canvas is exactly the free cell of the hero grid, so the sculpture stands in its middle.
+    const size = compact ? Math.min(h * 0.042, w * 0.052) : Math.min(h * 0.0355, w * 0.042);
+    const y = h * (compact ? 0.06 : 0.04);
     const float = still ? 0 : Math.sin(now * 0.75) * 0.045;
-    // Scroll tips the biting surface towards the camera and draws the sculpture to the centre.
-    rig.current.position.set(mix(x, compact ? 0 : w * 0.03, turn), mix(y, h * -0.02, turn) + float - (1 - enter) * 0.9, turn * 1.2);
-    rig.current.scale.setScalar(size * mix(0.94, 1, enter) * mix(1, compact ? 1.45 : 1.32, turn));
+    // Scroll tips the biting surface towards the camera.
+    rig.current.position.set(0, mix(y, h * -0.02, turn) + float , turn * 1.2);
+    rig.current.scale.setScalar(size * mix(1, compact ? 1.45 : 1.32, turn));
     const s = spin.current.rotation;
     const px = compact ? 0 : pointer.current.x, py = compact ? 0 : pointer.current.y;
     s.x = damp(s.x, mix(0.36, 1.32, turn) + py * 0.1, 5, dt); if (still) s.x = mix(0.36, 1.32, turn);
     s.z = mix(-0.17, 0, turn);
-    const base = 0.62 + (1 - enter) * -1.5 + turn * 2.1 + (still ? 0 : Math.sin(now * 0.22) * 0.12);
+    const base = 0.62 + (1 - enter) * -0.3 + turn * 2.1 + (still ? 0 : Math.sin(now * 0.22) * 0.12);
     spin.current.userData.y = still ? 0 : damp(spin.current.userData.y ?? 0, px * 0.34, 4, dt);
     s.y = base + spin.current.userData.y + d.angle;
 
     camera.position.set(px * 0.12, 0.1 - py * 0.08, mix(9.4, 9, enter)); camera.lookAt(0, 0, 0);
-    porcelain.uniforms.uGlow.value = mix(0.9, 1.7, turn) * enter;
-    const sh = shadow.current; sh.position.set(rig.current.position.x + 0.12, cy - ch * (compact ? 0.42 : 0.42), 0);
+    porcelain.uniforms.uGlow.value = mix(0.9, 1.7, turn);
+    const sh = shadow.current; sh.position.set(rig.current.position.x + 0.12, h * -0.42, 0);
     sh.scale.set(size * (17 - float * 30), size * (17 - float * 30), 1);
-    (sh.material as THREE.MeshBasicMaterial).opacity = enter * (1 - turn * 1.4) * (0.9 - float * 3);
+    (sh.material as THREE.MeshBasicMaterial).opacity = (1 - turn * 1.4) * (0.9 - float * 3);
   });
 
   return (
@@ -105,7 +100,7 @@ function Tooth({ progress, handle, onReady }: Omit<Props, 'visible'>) {
 export default function HeroScene({ progress, handle, visible, onReady }: Props) {
   const compact = useCompact();
   const still = useReducedMotion();
-  const max = compact ? 1.5 : 1.75;
+  const max = compact ? 1.35 : 1.5;
   return (
     <Canvas
       dpr={[1, max]} frameloop={!visible ? 'never' : still ? 'demand' : 'always'}

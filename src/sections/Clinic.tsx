@@ -9,8 +9,8 @@ export function Clinic() {
     const mm = gsap.matchMedia();
     // The room opens from a doorway to its full width as you arrive.
     mm.add(`${MOTION_OK} and (min-width: 60.01rem)`, () => {
-      gsap.fromTo('.clinic-wide .frame', { clipPath: 'inset(8% 24% 8% 24%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', scrollTrigger: { trigger: '.clinic-wide', start: 'top 85%', end: 'top 12%', scrub: 0.5 } });
-      gsap.fromTo('.clinic-wide img', { scale: 1.16 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.clinic-wide', start: 'top 85%', end: 'bottom 60%', scrub: 0.5 } });
+      gsap.fromTo('.clinic-wide .frame', { clipPath: 'inset(8% 24% 8% 24%)' }, { clipPath: 'inset(0% 0% 0% 0%)', ease: 'none', scrollTrigger: { trigger: '.clinic-wide', start: 'top 85%', end: 'top 12%', scrub: true } });
+      gsap.fromTo('.clinic-wide img', { scale: 1.16 }, { scale: 1, ease: 'none', scrollTrigger: { trigger: '.clinic-wide', start: 'top 85%', end: 'bottom 60%', scrub: true } });
     });
   }, { scope: root });
   return (

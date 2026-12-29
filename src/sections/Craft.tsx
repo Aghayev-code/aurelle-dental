@@ -16,7 +16,7 @@ export function Craft() {
     mm.add(MOTION_OK, () => {
       const beats = gsap.utils.toArray<HTMLElement>('.craft-beat');
       // Each beat owns a quarter of the track and hands over at the same moment the scene changes pose.
-      const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom bottom', scrub: 0.3 } });
+      const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom bottom', scrub: true } });
       beats.forEach((b, i) => {
         const mid = i / (beats.length - 1);
         if (i) tl.fromTo(b, { autoAlpha: 0, y: 44 }, { autoAlpha: 1, y: 0, duration: 0.07 }, mid - 0.13);

@@ -12,40 +12,57 @@ export interface PorcelainUniforms {
   uLight: { value: THREE.Vector3 };
 }
 
-const NOISE = /* glsl */ `
-  float h31(vec3 p){ p = fract(p * vec3(.1031,.1030,.0973)); p += dot(p, p.yxz + 33.33); return fract((p.x + p.y) * p.z); }
-  float vnoise(vec3 p){
-    vec3 i = floor(p), f = fract(p); f = f*f*(3.-2.*f);
-    return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),
-               mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);
-  }`;
+const fract = (v: number) => v - Math.floor(v);
+const hash = (x: number, y: number, z: number) => {
+  let a = fract(x * 0.1031), b = fract(y * 0.103), c = fract(z * 0.0973);
+  const d = a * (b + 33.33) + b * (a + 33.33) + c * (c + 33.33);
+  a += d; b += d; c += d;
+  return fract((a + b) * c);
+};
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+const soft = (t: number) => t * t * (3 - 2 * t);
+function noise(x: number, y: number, z: number) {
+  const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), u = soft(x - i), v = soft(y - j), w = soft(z - k);
+  const row = (b: number, c: number) => mix(hash(i, b, c), hash(i + 1, b, c), u);
+  return mix(mix(row(j, k), row(j + 1, k), v), mix(row(j, k + 1), row(j + 1, k + 1), v), w);
+}
+
+/** Works out the enamel pattern once, on the processor, so the graphics card never has to. xyz = surface ripple, w = cloudiness. */
+export function bakeGrain(geometry: THREE.BufferGeometry) {
+  if (geometry.getAttribute('grain')) return;
+  const p = geometry.getAttribute('position'), out = new Float32Array(p.count * 4);
+  for (let n = 0; n < p.count; n++) {
+    const x = p.getX(n), y = p.getY(n), z = p.getZ(n), a = x * 1.1, b = y * 5.2, c = z * 1.1;
+    out[n * 4] = noise(a, b, c) - 0.5; out[n * 4 + 1] = noise(a + 17, b + 17, c + 17) - 0.5; out[n * 4 + 2] = noise(a + 41, b + 41, c + 41) - 0.5;
+    out[n * 4 + 3] = noise(x * 0.55, y * 0.55, z * 0.55) * 0.6 + noise(x * 1.7, y * 1.7, z * 1.7) * 0.4;
+  }
+  geometry.setAttribute('grain', new THREE.BufferAttribute(out, 4));
+}
 
 export function createPorcelain(): { material: THREE.MeshPhysicalMaterial; uniforms: PorcelainUniforms } {
   const uniforms: PorcelainUniforms = { uGlow: { value: 1 }, uLight: { value: new THREE.Vector3(0.6, 0.5, -0.6) } };
   const material = new THREE.MeshPhysicalMaterial({
     color: '#ffffff', roughness: 0.34, metalness: 0, clearcoat: 0.85, clearcoatRoughness: 0.1, ior: 1.5,
-    sheen: 0.25, sheenColor: new THREE.Color('#fff3e0'), sheenRoughness: 0.6, vertexColors: true,
+    vertexColors: true,
   });
   material.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, uniforms);
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vObj;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvObj = position;');
+      .replace('#include <common>', '#include <common>\nattribute vec4 grain;\nvarying vec4 vGrain;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvGrain = grain;');
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\nvarying vec3 vObj;\nuniform float uGlow;\nuniform vec3 uLight;\n${NOISE}`)
+      .replace('#include <common>', `#include <common>\nvarying vec4 vGrain;\nuniform float uGlow;\nuniform vec3 uLight;`)
       .replace('#include <color_fragment>', /* glsl */ `
         float ao = vColor.r, thin = vColor.g, enamel = vColor.b;
         vec3 glaze = mix(vec3(.905,.86,.775), vec3(.955,.935,.895), enamel);
-        float cloud = vnoise(vObj * .55) * .6 + vnoise(vObj * 1.7) * .4;
+        float cloud = vGrain.w;
         glaze *= mix(vec3(1.), vec3(.985,.968,.94), cloud);
         diffuseColor.rgb = glaze * mix(vec3(.80,.66,.50), vec3(1.), smoothstep(.12, .78, ao));`)
       .replace('#include <roughnessmap_fragment>', /* glsl */ `
         float roughnessFactor = roughness + (cloud - .5) * .1 + (1. - enamel) * .16;`)
       .replace('#include <normal_fragment_maps>', /* glsl */ `#include <normal_fragment_maps>
         // Faint growth lines and glaze ripple, the kind a real enamel surface shows at an angle.
-        vec3 np = vObj * vec3(1.1, 5.2, 1.1);
-        vec3 ripple = vec3(vnoise(np) - .5, vnoise(np + 17.) - .5, vnoise(np + 41.) - .5);
-        normal = normalize(normal + (normalMatrixVarying(ripple)) * .045);`)
+        normal = normalize(normal + normalMatrixVarying(vGrain.xyz) * .045);`)
       .replace('#include <emissivemap_fragment>', /* glsl */ `#include <emissivemap_fragment>
         vec3 L = normalize((viewMatrix * vec4(uLight, 0.)).xyz);
         float through = pow(clamp(dot(normalize(vViewPosition), -L) * .5 + .5, 0., 1.), 2.) * .55 + clamp(-dot(normal, -L), 0., 1.) * .1;

@@ -7,10 +7,20 @@ export function AdaptiveDpr({ max }: { max: number }) {
   const setDpr = useThree((s) => s.setDpr);
   return (
     <PerformanceMonitor
-      factor={1} flipflops={3} onFallback={() => setDpr(1)}
-      onChange={({ factor }) => setDpr(Math.min(window.devicePixelRatio, 0.9 + (max - 0.9) * factor))}
+      factor={1} ms={200} iterations={4} step={0.34} flipflops={3} onFallback={({ factor }) => setDpr(0.65 + (max - 0.65) * factor)}
+      onChange={({ factor }) => setDpr(Math.min(window.devicePixelRatio, 0.65 + (max - 0.65) * factor))}
     />
   );
+}
+
+/** Draws one frame while the scene is still offscreen, so shaders are compiled before the reader arrives. */
+export function WarmUp() {
+  const advance = useThree((s) => s.advance);
+  useEffect(() => {
+    const id = setTimeout(() => advance(0.016), 60);
+    return () => clearTimeout(id);
+  }, [advance]);
+  return null;
 }
 
 /** With reduced motion the scenes render on demand: a few frames when they appear, then none. */

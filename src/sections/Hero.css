@@ -1,7 +1,9 @@
 .hero { position: relative; isolation: isolate; overflow: clip; min-height: max(100svh, 42rem); }
-/* The stage is taller than the first screen so the sculpture can travel towards the next section. */
-.hero-stage { position: absolute; inset: 0; pointer-events: none; }
-.hero-still { position: absolute; right: 2%; top: 50%; width: min(52vw, 94vh); height: auto; transform: translateY(-50%); }
+/* The canvas covers only the cell the sculpture stands in: a full-screen one costs several times more to draw. */
+.hero-stage { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.4s ease; }
+.hero-still { position: absolute; left: 50%; top: 51.2%; width: 126.3%; height: 106.9%; max-width: none; object-fit: contain; transform: translate(-50%, -50%); pointer-events: none; transition: opacity 0.4s ease 0.15s; }
+.hero-handle[data-ready] .hero-stage { opacity: 1; }
+.hero-handle[data-ready] .hero-still { opacity: 0; }
 .hero-inner { position: relative; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); min-height: inherit; align-items: center; }
 .hero-copy { grid-column: 1 / 8; grid-row: 1; padding-block: 6.5rem 3rem; position: relative; z-index: 1; pointer-events: none; }
 .hero-copy a { pointer-events: auto; }
@@ -14,7 +16,7 @@
 .hero-handle { position: relative; }
 .hero-handle::before { content: ''; position: absolute; z-index: -1; inset: 0 auto 0 0; width: 100vw; background: var(--color-forest); }
 .hero-handle[data-held] { cursor: grabbing; }
-.hero-stage[data-webgl='off'] + .hero-inner .hero-handle { pointer-events: none; }
+.hero-handle:has(.hero-stage[data-webgl='off']) { pointer-events: none; }
 
 @media (min-width: 60.01rem) and (max-width: 82rem) {
   .hero-handle { grid-column: 6 / 13; }
@@ -33,7 +35,7 @@
   .hero-handle { grid-column: 1; grid-row: 2; margin: 1.25rem calc(-1 * var(--gutter)) 0; min-height: 14rem; }
   .hero-lead { grid-row: 3; margin: 1.5rem 0 0; max-width: 34rem; }
   .hero-actions { grid-row: 4; margin: 1.25rem 0 max(1.5rem, env(safe-area-inset-bottom)); gap: 0.5rem 1.75rem; }
-  .hero-still { left: 50%; right: auto; top: 47%; width: min(88vw, 44vh); transform: translate(-50%, -50%); }
+  .hero-still { top: 49.5%; width: 156.5%; height: 126.4%; clip-path: inset(0 0 10.5% 0); }
 }
 @media (max-width: 30rem) {
   .hero-actions .button { flex: 1 1 100%; }
@@ -48,5 +50,4 @@
   .hero-lead { grid-row: 2; margin-top: 1rem; font-size: 1rem; }
   .hero-actions { grid-row: 3; align-content: end; }
   .hero-handle { grid-column: 2; grid-row: 1 / 4; margin: 3.5rem 0 0; min-height: 0; }
-  .hero-still { left: auto; right: 8%; top: 56%; width: 78vh; transform: translateY(-50%); }
 }

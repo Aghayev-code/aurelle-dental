@@ -1,5 +1,6 @@
 import { suspend } from 'suspend-react';
 import type { BufferGeometry, Mesh } from 'three';
+import { bakeGrain } from './porcelain';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 
 /**
@@ -22,6 +23,7 @@ async function load(name: ModelName): Promise<Model> {
   let mesh: Mesh | undefined;
   gltf.scene.traverse((o) => { if ((o as Mesh).isMesh) mesh ??= o as Mesh; });
   if (!mesh) throw new Error(`No mesh in ${name}`);
+  if (name === 'molar' || name === 'crown') bakeGrain(mesh.geometry);
   return { geometry: mesh.geometry, scale: mesh.scale.x };
 }
 

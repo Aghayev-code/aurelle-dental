@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useCompact, useReducedMotion } from '../lib/env';
-import { AdaptiveDpr, RedrawWhenShown } from './helpers';
+import { AdaptiveDpr, RedrawWhenShown, WarmUp } from './helpers';
 import { useModels } from './models';
 import { createChampagne, createPorcelain } from './porcelain';
 import { Studio } from './Studio';
@@ -42,13 +42,13 @@ function Assembly({ progress, handle, labels }: Omit<Props, 'visible'>) {
     if (!root.current) return;
     const dt = Math.min(delta, 0.05);
     // With reduced motion the scene rests on the parts laid out, the pose that explains most.
-    p.current = still ? 1 / 3 : damp(p.current, progress.current, 5, dt);
+    p.current = still ? 1 / 3 : damp(p.current, progress.current, 10, dt);
     const t = p.current, d = drag.current;
     if (!d.held) { d.angle += d.velocity * dt; d.velocity *= Math.exp(-3.2 * dt); }
     if (Math.abs(d.velocity) > 0.01) invalidate();
-    const gap = at(t, 'gap'), fit = compact ? 1 - 0.12 * gap : 1, unit = compact ? Math.min(viewport.width * 0.05, viewport.height * 0.024) : Math.min(viewport.height * 0.034, viewport.width * 0.024);
+    const gap = at(t, 'gap'), fit = compact ? 1 - 0.12 * gap : 1, unit = compact ? Math.min(viewport.width * 0.05, viewport.height * 0.024) : Math.min(viewport.height * 0.034, viewport.width * 0.0364);
     root.current.scale.setScalar(unit * fit * at(t, 'scale'));
-    root.current.position.set(compact ? viewport.width * -0.09 * gap : viewport.width * 0.17, at(t, 'y') + (compact ? viewport.height * (0.15 - gap * 0.03) : 0), 0);
+    root.current.position.set(compact ? viewport.width * -0.09 * gap : 0, at(t, 'y') + (compact ? viewport.height * (0.15 - gap * 0.03) : 0), 0);
     root.current.rotation.set(at(t, 'pitch'), at(t, 'yaw') + d.angle, compact ? 0 : -0.05);
     [gap * 6.4, gap * 0.6, gap * -4.6].forEach((y, i) => parts.current[i]?.position.setY(y));
     if (key.current) key.current.intensity = at(t, 'key');
@@ -57,10 +57,10 @@ function Assembly({ progress, handle, labels }: Omit<Props, 'visible'>) {
     // The labels are real text placed over the parts they name.
     const show = THREE.MathUtils.clamp((gap - 0.78) * 5, 0, 1);
     const list = labels.current?.children;
+    if (list) root.current.updateWorldMatrix(true, true);
     if (list) for (let i = 0; i < 3; i++) {
       const el = list[i] as HTMLElement, g = parts.current[i];
       if (!g) continue;
-      root.current.updateWorldMatrix(true, true);
       v.set(0, [4, -0.2, -9][i], 0).applyMatrix4(g.matrixWorld).project(camera);
       const edge = unit * fit * at(t, 'scale') * [6.2, 4.2, 3.2][i] * (size.height / viewport.height);
       el.style.transform = `translate(${((v.x + 1) / 2) * size.width + edge}px, ${((1 - v.y) / 2) * size.height}px)`;
@@ -85,7 +85,7 @@ function Assembly({ progress, handle, labels }: Omit<Props, 'visible'>) {
 
 export default function CraftScene({ visible, ...props }: Props) {
   const compact = useCompact(), still = useReducedMotion();
-  const max = compact ? 1.5 : 1.75;
+  const max = compact ? 1.35 : 1.5;
   return (
     <Canvas
       dpr={[1, max]} frameloop={!visible ? 'never' : still ? 'demand' : 'always'} gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
@@ -95,6 +95,7 @@ export default function CraftScene({ visible, ...props }: Props) {
       <AdaptiveDpr max={max} />
       <Studio mood="night" compact={compact} />
       <Assembly {...props} />
+      {!visible && <WarmUp />}
       {still && <RedrawWhenShown visible={visible} />}
     </Canvas>
   );

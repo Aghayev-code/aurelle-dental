@@ -10,7 +10,7 @@ export function Approach() {
   useGSAP(() => {
     gsap.utils.toArray<HTMLElement>('.step').forEach((el, i) =>
       ScrollTrigger.create({ trigger: el, start: 'top 58%', end: 'bottom 58%', onToggle: (s) => s.isActive && setCurrent(i) }));
-    gsap.fromTo(line.current, { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: '.steps', start: 'top 58%', end: 'bottom 58%', scrub: 0.3 } });
+    gsap.fromTo(line.current, { scaleY: 0 }, { scaleY: 1, ease: 'none', scrollTrigger: { trigger: '.steps', start: 'top 58%', end: 'bottom 58%', scrub: true } });
   }, { scope: root });
   return (
     <section ref={root} id="approach" className="approach" aria-labelledby="approach-title">
