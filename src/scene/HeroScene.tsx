@@ -64,8 +64,8 @@ function Tooth({ progress, handle, onReady }: Omit<Props, 'visible'>) {
 
     const { width: w, height: h } = viewport;
     // The canvas is exactly the free cell of the hero grid, so the sculpture stands in its middle.
-    const size = compact ? Math.min(h * 0.042, w * 0.052) : Math.min(h * 0.0355, w * 0.042);
-    const y = h * (compact ? 0.06 : 0.04);
+    const size = compact ? Math.min(h * 0.04, w * 0.052) : Math.min(h * 0.0355, w * 0.042);
+    const y = h * (compact ? 0.025 : 0.04);
     const float = still ? 0 : Math.sin(now * 0.75) * 0.045;
     // Scroll tips the biting surface towards the camera.
     rig.current.position.set(0, mix(y, h * -0.02, turn) + float , turn * 1.2);
